@@ -7,13 +7,13 @@
   <meta name="description"
     content="Benjamin Kumar - Software Engineering Intern @ Google | CS & Math @ Texas A&M | ML Researcher">
   <meta name="author" content="Benjamin Kumar">
-  <title>Benjamin Kumar | Software Engineer & Researcher</title>
+  <title>Benjamin Kumar | Software Engineer &amp; ML Researcher</title>
 
-  <!-- Fonts: Lora (Serif Display), Plus Jakarta Sans (Clean Sans), JetBrains Mono (Technical) -->
+  <!-- Fonts: Cinzel (Fantasy Display), Lora (Editorial Serif), Plus Jakarta Sans (Clean Sans), JetBrains Mono (Technical) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400..700;1,400..700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400..700;1,400..700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -22,12 +22,69 @@
 
 <body>
 
+  <!-- Fixed 3D Fantasy Tower Canvas & 360° Backdrop (No stacking context wrapper) -->
+  <div class="tower-stage" id="tower-stage">
+    <canvas id="backdrop-canvas" aria-hidden="true"></canvas>
+    <div class="tower-vignette"></div>
+    <canvas id="tower-canvas" aria-label="Interactive 3D Fantasy Tower"></canvas>
+  </div>
+
+  <!-- Active Section Banner -->
+  <div class="tier-banner" id="tier-banner" aria-live="polite">
+    <span class="tier-banner-num" id="tier-banner-num">00 //</span>
+    <span class="tier-banner-title" id="tier-banner-title">Overview</span>
+    <span class="tier-banner-sub" id="tier-banner-sub">Software Engineer &amp; ML Researcher</span>
+  </div>
+
+  <!-- Bottom Card Stepper -->
+  <div class="beat-stepper" id="beat-stepper" aria-label="Section Navigator">
+    <div class="stepper-controls">
+      <button type="button" class="btn-beat-step" id="btn-beat-prev" onclick="stepSpireBeat(-1)" disabled
+        title="Previous Card (↑)">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <div class="stepper-center">
+        <div class="stepper-meta">
+          <span class="stepper-index" id="stepper-index">01 / 11</span>
+          <span class="stepper-label" id="stepper-label">Overview</span>
+        </div>
+        <div class="stepper-progress-track">
+          <div class="stepper-progress-fill" id="stepper-progress-fill"></div>
+        </div>
+      </div>
+      <button type="button" class="btn-beat-step" id="btn-beat-next" onclick="stepSpireBeat(1)"
+        title="Next Card (↓)">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+    <div class="stepper-hint">Scroll to orbit · Use ‹ › or ↑ ↓ to step</div>
+  </div>
+
+  <!-- Inspect Spire Mode Banner -->
+  <div class="inspect-banner" id="inspect-banner" aria-live="polite">
+    <div class="inspect-hint">
+      <i class="fa-solid fa-hand-pointer"></i>
+      <span>Drag to orbit · Scroll to zoom</span>
+    </div>
+    <div class="inspect-actions">
+      <button type="button" class="btn-inspect-reset" onclick="window.TowerScene && window.TowerScene.resetOrbit()">
+        <i class="fa-solid fa-rotate-left"></i> Reset
+      </button>
+      <button type="button" class="btn-inspect-exit" onclick="toggleInspectTower(false)">
+        <i class="fa-solid fa-xmark"></i> Return to Portfolio
+      </button>
+    </div>
+  </div>
+
   <!-- Navigation Bar -->
   <nav class="navbar" id="navbar">
     <div class="container nav-container">
-      <a href="#hero" class="nav-brand">Benjamin<span> Kumar</span></a>
+      <a href="#hero" class="nav-brand">
+        <i class="fa-solid fa-hat-wizard brand-rune" aria-hidden="true"></i>
+        Benjamin<span> Kumar</span>
+      </a>
       <ul class="nav-links">
-        <li><a href="#about" class="nav-link">About</a></li>
+        <li><a href="#hero" class="nav-link">Overview</a></li>
         <li><a href="#experience" class="nav-link">Experience</a></li>
         <li><a href="#projects" class="nav-link">Projects</a></li>
         <li><a href="#skills" class="nav-link">Skills</a></li>
@@ -35,436 +92,411 @@
         <li><a href="#contact" class="nav-link">Contact</a></li>
       </ul>
       <div class="nav-actions">
-        <button class="btn-theme-toggle" id="theme-toggle-btn" onclick="toggleWarmTheme()">
-          <i class="fa-solid fa-circle-half-stroke"></i> Theme
+        <button type="button" class="btn-rain-nav" id="rain-toggle-btn" onclick="toggleRainEffect()"
+          aria-pressed="false" title="Toggle Rain Effect">
+          <i class="fa-solid fa-cloud-rain"></i> <span class="rain-nav-text">Rain</span>
+        </button>
+        <button type="button" class="btn-inspect-nav" id="inspect-nav-btn" onclick="toggleInspectTower()"
+          title="Inspect 3D Tower">
+          <i class="fa-solid fa-cube"></i> <span class="inspect-nav-text">3D View</span>
         </button>
         <a href="Benjamin_Kumar_2027.pdf" target="_blank" class="btn-resume-nav">
-          <i class="fa-solid fa-file-pdf"></i> Resume
+          <i class="fa-solid fa-scroll"></i> Resume
         </a>
+        <button type="button" class="btn-menu-nav" id="mobile-menu-btn" onclick="toggleMobileMenu()"
+          aria-expanded="false" aria-controls="mobile-nav-drawer" title="Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
       </div>
     </div>
   </nav>
 
-  <!-- Hero Section -->
-  <section class="hero" id="hero">
-    <div class="container">
-      <div class="hero-grid">
-        <div>
-          <div class="hero-tag">Software Engineer & ML Researcher</div>
-          <h1 class="hero-title">Building high-performance systems with <em>precision</em> and <em>scale</em>.</h1>
-          <div class="hero-highlights">
-            <div class="hero-highlight-item">
-              <i class="fa-solid fa-graduation-cap highlight-icon"></i>
-              <span>Student at <strong>Texas A&M University</strong></span>
-            </div>
-            <div class="hero-highlight-item">
-              <i class="fa-brands fa-google highlight-icon"></i>
-              <span>2× Software Engineering Intern at <strong>Google</strong></span>
-            </div>
-            <div class="hero-highlight-item">
-              <i class="fa-solid fa-brain highlight-icon"></i>
-              <span>Machine Learning Researcher</span>
-            </div>
-            <div class="hero-highlight-item">
-              <i class="fa-solid fa-gamepad highlight-icon"></i>
-              <span>Award-Winning Game Developer</span>
-            </div>
-          </div>
+  <!-- Mobile Section Drawer -->
+  <div class="mobile-nav-drawer" id="mobile-nav-drawer" aria-hidden="true">
+    <a href="#hero" class="mobile-nav-link">Overview</a>
+    <a href="#experience" class="mobile-nav-link">Experience</a>
+    <a href="#projects" class="mobile-nav-link">Projects</a>
+    <a href="#skills" class="mobile-nav-link">Skills</a>
+    <a href="#education" class="mobile-nav-link">Education</a>
+    <a href="#contact" class="mobile-nav-link">Contact</a>
+  </div>
 
-          <div class="hero-ctas">
-            <a href="#experience" class="btn-primary">
-              Explore Experience <i class="fa-solid fa-arrow-down-long"></i>
-            </a>
-            <a href="#projects" class="btn-secondary">
-              View Projects →
-            </a>
-          </div>
+  <!-- Scroll Track Driving the Helical Descent Around the 3D Tower -->
+  <div class="scroll-track" aria-hidden="true">
+    <div class="scroll-waypoint" id="hero" style="top: 0%;"></div>
+    <div class="scroll-waypoint" id="experience" style="top: 11%;"></div>
+    <div class="scroll-waypoint" id="projects" style="top: 47%;"></div>
+    <div class="scroll-waypoint" id="skills" style="top: 74%;"></div>
+    <div class="scroll-waypoint" id="education" style="top: 84%;"></div>
+    <div class="scroll-waypoint" id="contact" style="top: 94%;"></div>
+  </div>
 
-          <div class="social-links">
-            <a href="https://github.com/BenKTAMU" target="_blank" rel="noopener noreferrer" class="social-icon"
-              title="GitHub">
-              <i class="fa-brands fa-github"></i>
-            </a>
-            <a href="https://linkedin.com/in/benjaminvkumar" target="_blank" rel="noopener noreferrer"
-              class="social-icon" title="LinkedIn">
-              <i class="fa-brands fa-linkedin-in"></i>
-            </a>
-            <a href="mailto:benjaminvkumar@gmail.com" class="social-icon" title="Email">
-              <i class="fa-solid fa-envelope"></i>
-            </a>
-          </div>
+  <!-- 3D World-Anchored Orbital Cards Stage (No z-index so cards interleave behind & in front of tower) -->
+  <main class="orbital-cards-stage" id="orbital-cards-stage">
+
+    <!-- 1. Summit Left: Hero Identity & Chronicles -->
+    <article class="orbital-card arcane-panel card-standard" id="card-hero-intro"
+      data-orbit-beat="0" data-mobile-beat="0" data-orbit-offset="-0.70" data-orbit-r="9.0">
+      <div class="hero-tag">Software Engineer &amp; ML Researcher</div>
+      <h1 class="hero-title">Building high-performance systems with <em>precision</em> and <em>scale</em>.</h1>
+      <div class="hero-highlights">
+        <div class="hero-highlight-item">
+          <i class="fa-solid fa-graduation-cap highlight-icon"></i>
+          <span>Student at <strong>Texas A&amp;M University</strong></span>
         </div>
-
-        <div class="side-card">
-          <div class="stamp-badge">VERIFIED METRICS</div>
-          <div class="side-card-title">Key Resume Indicators</div>
-
-          <div class="stat-item">
-            <div class="stat-val">2×</div>
-            <div class="stat-desc">Software Engineering Intern @ Google (2025 & 2026)</div>
-          </div>
-
-          <div class="stat-item">
-            <div class="stat-val">10×</div>
-            <div class="stat-desc">ML Pipeline Runtime Reduction (Google Maps)</div>
-          </div>
-
-          <div class="stat-item">
-            <div class="stat-val">3.9</div>
-            <div class="stat-desc">Cumulative GPA (BS in CS, Minor in Math @ Texas A&M)</div>
-          </div>
-
-          <div class="stat-item">
-            <div class="stat-val">90%</div>
-            <div class="stat-desc">Variance Retained via PCA Feature Reduction</div>
-          </div>
+        <div class="hero-highlight-item">
+          <i class="fa-brands fa-google highlight-icon"></i>
+          <span>2× Software Engineering Intern at <strong>Google</strong></span>
+        </div>
+        <div class="hero-highlight-item">
+          <i class="fa-solid fa-brain highlight-icon"></i>
+          <span>Machine Learning Researcher</span>
+        </div>
+        <div class="hero-highlight-item">
+          <i class="fa-solid fa-gamepad highlight-icon"></i>
+          <span>Award-Winning Game Developer</span>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- Work Experience Section -->
-  <section class="section" id="experience">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title"><span class="section-num">01 //</span> Work & Research Experience</h2>
-        </div>
-        <div class="section-sub">Industry & Academic Roles</div>
+      <div class="hero-ctas">
+        <a href="#experience" class="btn-primary">
+          Explore Experience <i class="fa-solid fa-arrow-down-long"></i>
+        </a>
+        <a href="#projects" class="btn-secondary">
+          View Projects →
+        </a>
       </div>
 
-      <div class="exp-list">
-
-        <!-- Role 1: Google 2026 -->
-        <div class="exp-item">
-          <div>
-            <div class="exp-period">MAY 2026 – AUG 2026</div>
-            <div class="exp-org">Google</div>
-            <div class="exp-loc">San Jose, CA</div>
-          </div>
-          <div>
-            <h3 class="exp-role">Software Engineering Intern</h3>
-            <ul class="exp-bullets">
-              <li>Engineered features for the <strong>Cross Agent Tracking (XAT)</strong> platform, consolidating
-                performance metrics across internal AI agents to improve system visibility for engineering teams.</li>
-              <li>Architected an autonomous <strong>Python agentic pipeline</strong> to detect incoming task assignments
-                and auto-generate design docs, implementation plans, and code, accelerating initial feature scoping.
-              </li>
-              <li>Fine-tuned <strong>multi-agent infrastructure</strong> to support sub-agent delegation, automated
-                build/test execution, and task-board monitoring, reducing manual intervention in agent workflows.</li>
-              <li>Developed a cross-language testing suite using Python and Java to enforce architectural consistency
-                across team plugins, eliminating cross-language drift and increasing code reliability.</li>
-            </ul>
-            <div class="tag-row">
-              <span class="tag-pill">Python</span>
-              <span class="tag-pill">Java</span>
-              <span class="tag-pill">AI Agent Infrastructure</span>
-              <span class="tag-pill">Multi-Agent Delegation</span>
-              <span class="tag-pill">Testing Frameworks</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Role 2: Google 2025 -->
-        <div class="exp-item">
-          <div>
-            <div class="exp-period">MAY 2025 – AUG 2025</div>
-            <div class="exp-org">Google</div>
-            <div class="exp-loc">New York, NY</div>
-          </div>
-          <div>
-            <h3 class="exp-role">Associate Software Development Intern</h3>
-            <ul class="exp-bullets">
-              <li>Optimized the machine learning pipeline for <strong>Google Maps category classification</strong>,
-                achieving a <strong>10× runtime reduction</strong>.</li>
-              <li>Designed complex SQL queries to process terabyte-scale datasets, ensuring high-quality inputs for
-                model inference.</li>
-              <li>Developed <strong>C++ pre-processing algorithms</strong> that cross-referenced inputs against prior
-                pipeline runs, eliminating redundant inference and cutting compute overhead.</li>
-              <li>Migrated legacy inference pipelines to modern Python-based frameworks, reducing technical debt and
-                accelerating deployment velocity.</li>
-            </ul>
-            <div class="tag-row">
-              <span class="tag-pill">C++</span>
-              <span class="tag-pill">Python</span>
-              <span class="tag-pill">SQL</span>
-              <span class="tag-pill">Google Maps ML</span>
-              <span class="tag-pill">Big Data Optimization</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Role 3: TAMU CS ML Research -->
-        <div class="exp-item">
-          <div>
-            <div class="exp-period">JAN 2026 – PRESENT</div>
-            <div class="exp-org">Texas A&M Univ.</div>
-            <div class="exp-loc">College Station, TX</div>
-          </div>
-          <div>
-            <h3 class="exp-role">Machine Learning Research Assistant — Dept. of Computer Science</h3>
-            <ul class="exp-bullets">
-              <li>Conducting research on the utilization of machine learning algorithms for swimming proficiency
-                classification.</li>
-              <li>Utilized <strong>Principal Component Analysis (PCA)</strong> to reduce feature space down from 3000
-                features to 12 while retaining <strong>90% of information</strong>.</li>
-              <li>Evaluated and optimized ensemble models (<strong>Random Forest, XGBoost</strong>) and K-NN, achieving
-                an <strong>F1-score of 0.87</strong> on an imbalanced dataset.</li>
-            </ul>
-            <div class="tag-row">
-              <span class="tag-pill">Machine Learning</span>
-              <span class="tag-pill">Python</span>
-              <span class="tag-pill">PCA</span>
-              <span class="tag-pill">Random Forest</span>
-              <span class="tag-pill">XGBoost</span>
-              <span class="tag-pill">K-NN</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Role 4: TAMU Engineering TA -->
-        <div class="exp-item">
-          <div>
-            <div class="exp-period">AUG 2024 – PRESENT</div>
-            <div class="exp-org">Texas A&M Univ.</div>
-            <div class="exp-loc">College Station, TX</div>
-          </div>
-          <div>
-            <h3 class="exp-role">Undergraduate Python Teaching Assistant — College of Engineering</h3>
-            <ul class="exp-bullets">
-              <li>Guided 100+ first-year engineering students through Python fundamentals and algorithmic
-                problem-solving.</li>
-              <li>Held weekly office hours for 30+ students, providing personalized debugging help and reinforcing core
-                coding concepts.</li>
-            </ul>
-            <div class="tag-row">
-              <span class="tag-pill">Python</span>
-              <span class="tag-pill">Algorithms</span>
-              <span class="tag-pill">Mentorship</span>
-              <span class="tag-pill">Debugging</span>
-            </div>
-          </div>
-        </div>
-
+      <div class="social-links">
+        <a href="https://github.com/BenKTAMU" target="_blank" rel="noopener noreferrer" class="social-icon"
+          title="GitHub">
+          <i class="fa-brands fa-github"></i>
+        </a>
+        <a href="https://linkedin.com/in/benjaminvkumar" target="_blank" rel="noopener noreferrer"
+          class="social-icon" title="LinkedIn">
+          <i class="fa-brands fa-linkedin-in"></i>
+        </a>
+        <a href="mailto:benjaminvkumar@gmail.com" class="social-icon" title="Email">
+          <i class="fa-solid fa-envelope"></i>
+        </a>
       </div>
-    </div>
-  </section>
+    </article>
 
-  <!-- Projects Section -->
-  <section class="section" id="projects">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title"><span class="section-num">02 //</span> Featured Projects</h2>
-        </div>
-        <div class="section-sub">Software & Computer Vision</div>
+    <!-- 2. Overview Right: Verified Metrics -->
+    <article class="orbital-card arcane-panel card-narrow side-card" id="card-hero-seals"
+      data-orbit-beat="0" data-mobile-beat="1" data-orbit-offset="0.70" data-orbit-r="8.9">
+      <div class="stamp-badge">VERIFIED METRICS</div>
+      <div class="side-card-title">Key Resume Indicators</div>
+
+      <div class="stat-item">
+        <div class="stat-val">2×</div>
+        <div class="stat-desc">Software Engineering Intern @ Google (2025 &amp; 2026)</div>
       </div>
 
-      <div class="projects-grid">
+      <div class="stat-item">
+        <div class="stat-val">10×</div>
+        <div class="stat-desc">ML Pipeline Runtime Reduction (Google Maps)</div>
+      </div>
 
-        <!-- Project 1: AirMouse — Featured Full-Width Card -->
-        <div class="project-card-featured" id="airmouse-card">
+      <div class="stat-item">
+        <div class="stat-val">3.9</div>
+        <div class="stat-desc">Cumulative GPA (BS in CS, Minor in Math @ Texas A&amp;M)</div>
+      </div>
 
-          <!-- Header: tag + title -->
-          <div class="airmouse-header">
-            <div class="airmouse-header-left">
-              <div class="project-tag">Computer Vision &amp; MediaPipe</div>
-              <h3 class="project-title" style="margin-bottom:0;">AirMouse</h3>
+      <div class="stat-item">
+        <div class="stat-val">90%</div>
+        <div class="stat-desc">Variance Retained via PCA Feature Reduction</div>
+      </div>
+    </article>
+
+    <!-- 3. Tier I — Experience 1: Google 2026 -->
+    <article class="orbital-card arcane-panel card-wide exp-card" id="card-exp-1"
+      data-orbit-beat="1" data-mobile-beat="2" data-orbit-offset="-0.62" data-orbit-r="9.0">
+      <div class="exp-meta">
+        <div class="exp-period">MAY 2026 – AUG 2026</div>
+        <div class="exp-org">Google <span class="exp-loc">· San Jose, CA</span></div>
+      </div>
+      <h3 class="exp-role">Software Engineering Intern</h3>
+      <ul class="exp-bullets">
+        <li>Engineered features for the <strong>Cross Agent Tracking (XAT)</strong> platform, consolidating
+          performance metrics across internal AI agents to improve system visibility for engineering teams.</li>
+        <li>Architected an autonomous <strong>Python agentic pipeline</strong> to detect incoming task assignments
+          and auto-generate design docs, implementation plans, and code, accelerating initial feature scoping.</li>
+        <li>Fine-tuned <strong>multi-agent infrastructure</strong> to support sub-agent delegation, automated
+          build/test execution, and task-board monitoring, reducing manual intervention in agent workflows.</li>
+        <li>Developed a cross-language testing suite using Python and Java to enforce architectural consistency
+          across team plugins, eliminating cross-language drift and increasing code reliability.</li>
+      </ul>
+      <div class="tag-row">
+        <span class="tag-pill">Python</span>
+        <span class="tag-pill">Java</span>
+        <span class="tag-pill">AI Agent Infrastructure</span>
+        <span class="tag-pill">Multi-Agent Delegation</span>
+        <span class="tag-pill">Testing Frameworks</span>
+      </div>
+    </article>
+
+    <!-- 4. Tier I — Experience 2: Google 2025 -->
+    <article class="orbital-card arcane-panel card-wide exp-card" id="card-exp-2"
+      data-orbit-beat="2" data-mobile-beat="3" data-orbit-offset="0.62" data-orbit-r="9.0">
+      <div class="exp-meta">
+        <div class="exp-period">MAY 2025 – AUG 2025</div>
+        <div class="exp-org">Google <span class="exp-loc">· New York, NY</span></div>
+      </div>
+      <h3 class="exp-role">Associate Software Development Intern</h3>
+      <ul class="exp-bullets">
+        <li>Optimized the machine learning pipeline for <strong>Google Maps category classification</strong>,
+          achieving a <strong>10× runtime reduction</strong>.</li>
+        <li>Designed complex SQL queries to process terabyte-scale datasets, ensuring high-quality inputs for
+          model inference.</li>
+        <li>Developed <strong>C++ pre-processing algorithms</strong> that cross-referenced inputs against prior
+          pipeline runs, eliminating redundant inference and cutting compute overhead.</li>
+        <li>Migrated legacy inference pipelines to modern Python-based frameworks, reducing technical debt and
+          accelerating deployment velocity.</li>
+      </ul>
+      <div class="tag-row">
+        <span class="tag-pill">C++</span>
+        <span class="tag-pill">Python</span>
+        <span class="tag-pill">SQL</span>
+        <span class="tag-pill">Google Maps ML</span>
+        <span class="tag-pill">Big Data Optimization</span>
+      </div>
+    </article>
+
+    <!-- 5. Tier I — Experience 3: TAMU CS ML Research -->
+    <article class="orbital-card arcane-panel card-standard exp-card" id="card-exp-3"
+      data-orbit-beat="3" data-mobile-beat="4" data-orbit-offset="-0.62" data-orbit-r="8.9">
+      <div class="exp-meta">
+        <div class="exp-period">JAN 2026 – PRESENT</div>
+        <div class="exp-org">Texas A&amp;M Univ. <span class="exp-loc">· College Station, TX</span></div>
+      </div>
+      <h3 class="exp-role">Machine Learning Research Assistant — Dept. of Computer Science</h3>
+      <ul class="exp-bullets">
+        <li>Conducting research on the utilization of machine learning algorithms for swimming proficiency
+          classification.</li>
+        <li>Utilized <strong>Principal Component Analysis (PCA)</strong> to reduce feature space down from 3000
+          features to 12 while retaining <strong>90% of information</strong>.</li>
+        <li>Evaluated and optimized ensemble models (<strong>Random Forest, XGBoost</strong>) and K-NN, achieving
+          an <strong>F1-score of 0.87</strong> on an imbalanced dataset.</li>
+      </ul>
+      <div class="tag-row">
+        <span class="tag-pill">Machine Learning</span>
+        <span class="tag-pill">Python</span>
+        <span class="tag-pill">PCA</span>
+        <span class="tag-pill">Random Forest</span>
+        <span class="tag-pill">XGBoost</span>
+        <span class="tag-pill">K-NN</span>
+      </div>
+    </article>
+
+    <!-- 6. Tier I — Experience 4: TAMU Engineering TA -->
+    <article class="orbital-card arcane-panel card-standard exp-card" id="card-exp-4"
+      data-orbit-beat="4" data-mobile-beat="5" data-orbit-offset="0.62" data-orbit-r="8.9">
+      <div class="exp-meta">
+        <div class="exp-period">AUG 2024 – PRESENT</div>
+        <div class="exp-org">Texas A&amp;M Univ. <span class="exp-loc">· College Station, TX</span></div>
+      </div>
+      <h3 class="exp-role">Undergraduate Python Teaching Assistant — College of Engineering</h3>
+      <ul class="exp-bullets">
+        <li>Guided 100+ first-year engineering students through Python fundamentals and algorithmic
+          problem-solving.</li>
+        <li>Held weekly office hours for 30+ students, providing personalized debugging help and reinforcing core
+          coding concepts.</li>
+      </ul>
+      <div class="tag-row">
+        <span class="tag-pill">Python</span>
+        <span class="tag-pill">Algorithms</span>
+        <span class="tag-pill">Mentorship</span>
+        <span class="tag-pill">Debugging</span>
+      </div>
+    </article>
+
+    <!-- 7. Tier II — Project 1: Raveyard -->
+    <article class="orbital-card arcane-panel card-standard project-card" id="card-proj-raveyard"
+      data-orbit-beat="5" data-mobile-beat="6" data-orbit-offset="-0.62" data-orbit-r="8.9">
+      <div>
+        <div class="project-tag">Best Sound &amp; Best in Theme Award</div>
+        <h3 class="project-title">Raveyard (Unity Rhythm Game)</h3>
+        <p class="project-desc">
+          Award-winning rhythm game developed during the TAGD Fall 2025 Game Jam featuring custom sound design and
+          automated beat-mapping.
+        </p>
+        <ul class="project-bullets">
+          <li>Collaborated with a 5-member team to design and develop Unity-based video games in C# for Texas A&amp;M
+            Game Developers.</li>
+          <li>Awarded Best in Sound and Best in Theme at TAGD Fall 2025 Game Jam for Raveyard.</li>
+          <li>Engineered custom sound design and automated beat-mapping algorithms to sync note patterns with music
+            frequency spectrums.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="tag-row" style="margin-bottom: 1.25rem;">
+          <span class="tag-pill">C#</span>
+          <span class="tag-pill">Unity</span>
+          <span class="tag-pill">Beat-Mapping</span>
+          <span class="tag-pill">Sound Design</span>
+        </div>
+        <a href="https://bkumar1.itch.io/raveyard" target="_blank" class="project-link">
+          Download &amp; Play Game →
+        </a>
+      </div>
+    </article>
+
+    <!-- 8. Tier II — Project 2: Aggie Robotics -->
+    <article class="orbital-card arcane-panel card-standard project-card" id="card-proj-robotics"
+      data-orbit-beat="6" data-mobile-beat="7" data-orbit-offset="0.62" data-orbit-r="8.9">
+      <div>
+        <div class="project-tag">Robotics &amp; Computer Vision</div>
+        <h3 class="project-title">Aggie Robotics</h3>
+        <p class="project-desc">
+          Autonomous robot navigation system using onboard computer vision and sensor fusion for real-time
+          localization and obstacle-aware movement.
+        </p>
+        <ul class="project-bullets">
+          <li>Developed a Python-based computer vision algorithm enabling autonomous robot localization via onboard
+            camera feed with high positional accuracy.</li>
+          <li>Trained a machine learning model to detect and classify key environmental objects, calculating
+            distances with precision to support navigation decisions.</li>
+          <li>Implemented C++ motion tracking algorithms for physical odometers, improving movement accuracy and
+            reducing navigation drift.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="tag-row">
+          <span class="tag-pill">Python</span>
+          <span class="tag-pill">C++</span>
+          <span class="tag-pill">OpenCV</span>
+          <span class="tag-pill">Machine Learning</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 9. Projects — Project 3: AirMouse -->
+    <article class="orbital-card arcane-panel card-wide project-card-featured" id="airmouse-card"
+      data-orbit-beat="7" data-mobile-beat="8" data-orbit-offset="-0.60" data-orbit-r="9.0">
+      <div class="airmouse-header">
+        <div class="airmouse-header-left">
+          <div class="project-tag">Computer Vision &amp; MediaPipe</div>
+          <h3 class="project-title" style="margin-bottom:0;">AirMouse</h3>
+        </div>
+        <a href="https://github.com/BenKTAMU/computer-vision-mouse" target="_blank" class="project-link">
+          View Repository →
+        </a>
+      </div>
+
+      <div class="airmouse-body-stacked">
+        <!-- Description Pane -->
+        <div class="airmouse-desc" id="airmouse-about-pane">
+          <p class="project-desc">
+            A real-time hand-tracking system that converts natural hand gestures into precise computer mouse control
+            with sub-50ms latency.
+          </p>
+          <ul class="project-bullets">
+            <li>Built real-time hand-tracking using OpenCV for camera capture and visual overlays, mapping gestures
+              directly into cursor control.</li>
+            <li>Implemented a gesture recognition pipeline with NumPy-based distance calculations and smoothing
+              filters for clicking &amp; dragging.</li>
+            <li>Achieved &lt;50ms end-to-end gesture latency using frame buffering and Kalman-inspired exponential
+              smoothing.</li>
+          </ul>
+          <div class="tag-row">
+            <span class="tag-pill">Python</span>
+            <span class="tag-pill">NumPy</span>
+            <span class="tag-pill">OpenCV</span>
+            <span class="tag-pill">MediaPipe</span>
+          </div>
+        </div>
+
+        <!-- Live Demo Pane -->
+        <div class="airmouse-demo-pane" id="airmouse-demo-pane">
+          <!-- Permission screen (shown before camera granted) -->
+          <div class="demo-permission-screen" id="demo-permission-screen">
+            <div class="demo-permission-icon"><i class="fa-solid fa-hand-sparkles"></i></div>
+            <div class="demo-permission-title">Control with your hand</div>
+            <div class="demo-permission-sub">
+              Uses your webcam &amp; MediaPipe in-browser — no data ever leaves your device.
+              Point your index finger to move the cursor, pinch to click.
+            </div>
+            <button type="button" class="btn-enable-cam" id="btn-enable-cam" onclick="airMouseStartCamera()">
+              <i class="fa-solid fa-camera"></i> Enable Camera
+            </button>
+            <div class="demo-privacy">
+              <i class="fa-solid fa-lock"></i> 100% local — processed on-device
             </div>
           </div>
 
-          <!-- Two-column body -->
-          <div class="airmouse-body">
+          <!-- Active demo screen -->
+          <div class="demo-active-screen" id="demo-active-screen">
+            <div class="demo-canvas-wrap" id="demo-canvas-wrap">
+              <video id="airmouse-video" autoplay muted playsinline></video>
+              <canvas id="airmouse-canvas"></canvas>
 
-            <!-- Left: Description -->
-            <div class="airmouse-desc" id="airmouse-about-pane">
-              <p class="project-desc">
-                A real-time hand-tracking system that converts natural hand gestures into precise computer mouse control
-                with sub-50ms latency.
-              </p>
-              <ul class="project-bullets">
-                <li>Built real-time hand-tracking using OpenCV for camera capture and visual overlays, mapping gestures
-                  directly into cursor control.</li>
-                <li>Implemented a gesture recognition pipeline with NumPy-based distance calculations and smoothing
-                  filters for clicking &amp; dragging.</li>
-                <li>Achieved &lt;50ms end-to-end gesture latency using frame buffering and Kalman-inspired exponential
-                  smoothing.</li>
-              </ul>
-              <div class="tag-row" style="margin-bottom:1.5rem; margin-top:1.25rem;">
-                <span class="tag-pill">Python</span>
-                <span class="tag-pill">NumPy</span>
-                <span class="tag-pill">OpenCV</span>
-                <span class="tag-pill">MediaPipe</span>
-              </div>
-              <a href="https://github.com/BenKTAMU/computer-vision-mouse" target="_blank" class="project-link">
-                View Repository →
-              </a>
-            </div>
-
-            <!-- Right: Live Demo pane (always visible) -->
-            <div class="airmouse-demo-pane" id="airmouse-demo-pane">
-
-              <!-- Permission screen (shown before camera granted) -->
-              <div class="demo-permission-screen" id="demo-permission-screen">
-                <div class="demo-permission-icon"><i class="fa-solid fa-hand-sparkles"></i></div>
-                <div class="demo-permission-title">Control with your hand</div>
-                <div class="demo-permission-sub">
-                  Uses your webcam &amp; MediaPipe in-browser — no data ever leaves your device.
-                  Point your index finger to move the cursor, pinch to click.
-                </div>
-                <button class="btn-enable-cam" id="btn-enable-cam" onclick="airMouseStartCamera()">
-                  <i class="fa-solid fa-camera"></i> Enable Camera
-                </button>
-                <div class="demo-privacy">
-                  <i class="fa-solid fa-lock"></i> 100% local — processed on-device
-                </div>
-              </div>
-
-              <!-- Active demo screen -->
-              <div class="demo-active-screen" id="demo-active-screen">
-
-                <!-- Canvas wrap -->
-                <div class="demo-canvas-wrap" id="demo-canvas-wrap">
-                  <video id="airmouse-video" autoplay muted playsinline></video>
-                  <canvas id="airmouse-canvas"></canvas>
-
-                  <!-- Loading overlay -->
-                  <div class="demo-loading" id="demo-loading">
-                    <div class="spinner"></div>
-                    <span>Loading MediaPipe model…</span>
-                  </div>
-
-                  <!-- Gesture HUD -->
-                  <div class="gesture-hud" id="gesture-hud">
-                    <div class="hud-dot" id="hud-dot"></div>
-                    <span id="hud-label">IDLE</span>
-                  </div>
-
-                  <!-- Virtual cursor -->
-                  <div class="demo-cursor" id="demo-cursor" style="display:none;"></div>
-                </div>
-
-                <!-- Metrics row -->
-                <div class="demo-metrics">
-                  <div class="metric-item">
-                    <span>FPS:</span>
-                    <span class="metric-val" id="demo-fps">--</span>
-                  </div>
-                  <div class="metric-item">
-                    <span>Latency:</span>
-                    <span class="metric-val" id="demo-latency">-- ms</span>
-                  </div>
-                  <div class="metric-item">
-                    <span>Hand:</span>
-                    <span class="metric-val" id="demo-hand">none</span>
-                  </div>
-                  <button class="btn-stop-cam" onclick="airMouseStop()">
-                    <i class="fa-solid fa-circle-stop"></i> Stop
-                  </button>
-                </div>
-
-
-              </div>
-
-              <!-- Fallback for denied camera -->
-              <div class="demo-fallback-video" id="demo-fallback">
-                <div class="fallback-note"><i class="fa-solid fa-circle-info"></i> Camera access was denied — showing a
-                  recorded demo instead.</div>
-                <video controls loop muted playsinline
-                  style="width:100%;border:1px solid var(--border-color);border-radius:2px;">
-                  <source src="demo-airmouse.webm" type="video/webm">
-                  <p style="color:var(--text-muted);font-size:0.85rem;padding:1rem;">No demo video available. <a
-                      href="https://github.com/BenKTAMU" target="_blank" style="color:var(--accent-vermilion);">Visit
-                      the repository →</a></p>
-                </video>
+              <!-- Loading overlay -->
+              <div class="demo-loading" id="demo-loading">
+                <div class="spinner"></div>
+                <span>Loading MediaPipe model…</span>
               </div>
 
+              <!-- Gesture HUD -->
+              <div class="gesture-hud" id="gesture-hud">
+                <div class="hud-dot" id="hud-dot"></div>
+                <span id="hud-label">IDLE</span>
+              </div>
+
+              <!-- Virtual cursor -->
+              <div class="demo-cursor" id="demo-cursor" style="display:none;"></div>
             </div>
-            <!-- /demo pane -->
 
-          </div>
-          <!-- /airmouse-body -->
-
-        </div>
-        <!-- /project-card-featured -->
-
-        <!-- Project 2 -->
-        <div class="project-card">
-          <div>
-            <div class="project-tag">Best Sound & Best in Theme Award</div>
-            <h3 class="project-title">Raveyard (Unity Rhythm Game)</h3>
-            <p class="project-desc">
-              Award-winning rhythm game developed during the TAGD Fall 2025 Game Jam featuring custom sound design and
-              automated beat-mapping.
-            </p>
-            <ul class="project-bullets">
-              <li>Collaborated with a 5-member team to design and develop Unity-based video games in C# for Texas A&M
-                Game Developers.</li>
-              <li>Awarded Best in Sound and Best in Theme at TAGD Fall 2025 Game Jam for Raveyard.</li>
-              <li>Engineered custom sound design and automated beat-mapping algorithms to sync note patterns with music
-                frequency spectrums.</li>
-            </ul>
-          </div>
-          <div>
-            <div class="tag-row" style="margin-bottom: 1.5rem;">
-              <span class="tag-pill">C#</span>
-              <span class="tag-pill">Unity</span>
-              <span class="tag-pill">Beat-Mapping</span>
-              <span class="tag-pill">Sound Design</span>
+            <!-- Metrics row -->
+            <div class="demo-metrics">
+              <div class="metric-item">
+                <span>FPS:</span>
+                <span class="metric-val" id="demo-fps">--</span>
+              </div>
+              <div class="metric-item">
+                <span>Latency:</span>
+                <span class="metric-val" id="demo-latency">-- ms</span>
+              </div>
+              <div class="metric-item">
+                <span>Hand:</span>
+                <span class="metric-val" id="demo-hand">none</span>
+              </div>
+              <button type="button" class="btn-stop-cam" onclick="airMouseStop()">
+                <i class="fa-solid fa-circle-stop"></i> Stop
+              </button>
             </div>
-            <a href="https://bkumar1.itch.io/raveyard" target="_blank" class="project-link">
-              Download & Play Game →
-            </a>
           </div>
-        </div>
 
-        <!-- Project 3: Aggie Robotics -->
-        <div class="project-card">
-          <div>
-            <div class="project-tag">Robotics &amp; Computer Vision</div>
-            <h3 class="project-title">Aggie Robotics</h3>
-            <p class="project-desc">
-              Autonomous robot navigation system using onboard computer vision and sensor fusion for real-time
-              localization and obstacle-aware movement.
-            </p>
-            <ul class="project-bullets">
-              <li>Developed a Python-based computer vision algorithm enabling autonomous robot localization via onboard
-                camera feed with high positional accuracy.</li>
-              <li>Trained a machine learning model to detect and classify key environmental objects, calculating
-                distances with precision to support navigation decisions.</li>
-              <li>Implemented C++ motion tracking algorithms for physical odometers, improving movement accuracy and
-                reducing navigation drift.</li>
-            </ul>
-          </div>
-          <div>
-            <div class="tag-row" style="margin-bottom: 1.5rem;">
-              <span class="tag-pill">Python</span>
-              <span class="tag-pill">C++</span>
-              <span class="tag-pill">OpenCV</span>
-              <span class="tag-pill">Machine Learning</span>
-            </div>
+          <!-- Fallback for denied camera -->
+          <div class="demo-fallback-video" id="demo-fallback">
+            <div class="fallback-note"><i class="fa-solid fa-circle-info"></i> Camera access was denied — showing a
+              recorded demo instead.</div>
+            <video controls loop muted playsinline
+              style="width:100%;border:1px solid var(--border-color);border-radius:2px;">
+              <source src="demo-airmouse.webm" type="video/webm">
+              <p style="color:var(--text-muted);font-size:0.85rem;padding:1rem;">No demo video available. <a
+                  href="https://github.com/BenKTAMU" target="_blank" style="color:var(--accent-gold);">Visit
+                  the repository →</a></p>
+            </video>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </article>
 
-  <!-- Skills Section -->
-  <section class="section" id="skills">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title"><span class="section-num">03 //</span> Technical Skills</h2>
-        </div>
-        <div class="section-sub">Languages, Frameworks & Tools</div>
+    <!-- 10. Technical Skills -->
+    <article class="orbital-card arcane-panel card-skills" id="card-skills"
+      data-orbit-beat="8" data-mobile-beat="9" data-orbit-offset="0.60" data-orbit-r="9.1">
+      <div class="skills-card-header">
+        <div class="project-tag">03 // Languages, Frameworks &amp; Tools</div>
+        <h3 class="project-title" style="margin-bottom: 0.75rem;">Technical Skills</h3>
       </div>
 
       <div class="skills-controls">
         <div class="skills-tabs">
-          <button class="tab-btn active" onclick="filterSkills('all', this)">All Skills</button>
-          <button class="tab-btn" onclick="filterSkills('language', this)">Languages</button>
-          <button class="tab-btn" onclick="filterSkills('framework', this)">Frameworks</button>
-          <button class="tab-btn" onclick="filterSkills('tool', this)">Tools</button>
+          <button type="button" class="tab-btn active" onclick="filterSkills('all', this)">All Skills</button>
+          <button type="button" class="tab-btn" onclick="filterSkills('language', this)">Languages</button>
+          <button type="button" class="tab-btn" onclick="filterSkills('framework', this)">Frameworks</button>
+          <button type="button" class="tab-btn" onclick="filterSkills('tool', this)">Tools</button>
         </div>
         <div class="skills-search">
           <i class="fa-solid fa-magnifying-glass search-icon"></i>
@@ -534,7 +566,7 @@
         <div class="skill-card" data-cat="language" data-name="html5 css">
           <div class="skill-icon"><i class="fa-brands fa-html5"></i></div>
           <div class="skill-info">
-            <span class="skill-name">HTML5 & CSS</span>
+            <span class="skill-name">HTML5 &amp; CSS</span>
             <span class="skill-cat">Language</span>
           </div>
         </div>
@@ -550,7 +582,7 @@
         <div class="skill-card" data-cat="language" data-name="assembly hdl">
           <div class="skill-icon"><i class="fa-solid fa-microchip"></i></div>
           <div class="skill-info">
-            <span class="skill-name">Assembly & HDL</span>
+            <span class="skill-name">Assembly &amp; HDL</span>
             <span class="skill-cat">Language</span>
           </div>
         </div>
@@ -567,7 +599,7 @@
         <div class="skill-card" data-cat="framework" data-name="tensorflow pytorch">
           <div class="skill-icon"><i class="fa-solid fa-brain"></i></div>
           <div class="skill-info">
-            <span class="skill-name">TensorFlow & PyTorch</span>
+            <span class="skill-name">TensorFlow &amp; PyTorch</span>
             <span class="skill-cat">Framework</span>
           </div>
         </div>
@@ -608,7 +640,7 @@
         <div class="skill-card" data-cat="tool" data-name="git github">
           <div class="skill-icon"><i class="fa-brands fa-git-alt"></i></div>
           <div class="skill-info">
-            <span class="skill-name">Git & GitHub</span>
+            <span class="skill-name">Git &amp; GitHub</span>
             <span class="skill-cat">Tool</span>
           </div>
         </div>
@@ -637,146 +669,146 @@
           </div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- Education Section -->
-  <section class="section" id="education">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title"><span class="section-num">04 //</span> Education & Honors</h2>
-        </div>
-        <div class="section-sub">Academic Background</div>
+      <div class="skills-empty" id="skills-empty" style="display: none;">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <span>No matching skills found. Try another search or category.</span>
       </div>
+    </article>
 
-      <div class="education-card">
-        <div>
-          <h3 class="edu-school">
-            <i class="fa-solid fa-graduation-cap" style="color: var(--accent-vermilion);"></i> Texas A&M University
-          </h3>
-          <div class="edu-degree">BS in Computer Science, Minor in Mathematics</div>
-          <div class="edu-honors">
-            <i class="fa-solid fa-award"></i> Craig and Galen Brown Engineering Honors Student
-          </div>
-          <div class="course-title">Relevant Coursework:</div>
-          <div class="course-chips">
-            <span class="course-chip">Data Structures & Algorithms</span>
-            <span class="course-chip">Machine Learning</span>
-            <span class="course-chip">Software Engineering</span>
-            <span class="course-chip">Mathematical Probability</span>
-            <span class="course-chip">Artificial Intelligence (CS50AI)</span>
-            <span class="course-chip">Web Programming (CS50W)</span>
-          </div>
-        </div>
-
-        <div class="edu-gpa-box">
-          <div class="gpa-val">3.9</div>
-          <div class="gpa-lbl">Cumulative GPA</div>
-          <div class="gpa-date">Aug 2023 – May 2027<br>College Station, TX</div>
-        </div>
+    <!-- 11. Education Left: Texas A&M University -->
+    <article class="orbital-card arcane-panel card-standard edu-details-card" id="card-edu-main"
+      data-orbit-beat="9" data-mobile-beat="10" data-orbit-offset="-0.70" data-orbit-r="9.0">
+      <div class="project-tag">04 // Academic Background</div>
+      <h3 class="edu-school">
+        <i class="fa-solid fa-graduation-cap" style="color: var(--accent-gold);"></i> Texas A&amp;M University
+      </h3>
+      <div class="edu-degree">BS in Computer Science, Minor in Mathematics</div>
+      <div class="edu-honors">
+        <i class="fa-solid fa-award"></i> Craig and Galen Brown Engineering Honors Student
       </div>
-    </div>
-  </section>
-
-  <!-- Contact Section -->
-  <section class="section" id="contact">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <h2 class="section-title"><span class="section-num">05 //</span> Get In Touch</h2>
-        </div>
-        <div class="section-sub">Inquiries & Collaboration</div>
+      <div class="course-title">Relevant Coursework:</div>
+      <div class="course-chips">
+        <span class="course-chip">Data Structures &amp; Algorithms</span>
+        <span class="course-chip">Machine Learning</span>
+        <span class="course-chip">Software Engineering</span>
+        <span class="course-chip">Mathematical Probability</span>
+        <span class="course-chip">Artificial Intelligence (CS50AI)</span>
+        <span class="course-chip">Web Programming (CS50W)</span>
       </div>
+    </article>
 
-      <div class="contact-grid">
-        <div class="contact-info-list">
-          <div class="contact-item">
-            <div class="contact-item-left">
-              <div class="contact-item-icon"><i class="fa-solid fa-envelope"></i></div>
-              <div>
-                <div class="contact-item-title">Email</div>
-                <div class="contact-item-val">benjaminvkumar@gmail.com</div>
-              </div>
-            </div>
-            <button class="btn-copy" onclick="copyEmail('benjaminvkumar@gmail.com', this)">
-              <i class="fa-regular fa-copy"></i> Copy
-            </button>
-          </div>
+    <!-- 12. Tier IV — Education Right: GPA Pedestal -->
+    <article class="orbital-card arcane-panel card-narrow edu-gpa-box" id="card-edu-gpa"
+      data-orbit-beat="9" data-mobile-beat="11" data-orbit-offset="0.70" data-orbit-r="8.9">
+      <div class="gpa-crest"><i class="fa-solid fa-shield-halved"></i></div>
+      <div class="gpa-val">3.9</div>
+      <div class="gpa-lbl">Cumulative GPA</div>
+      <div class="gpa-date">Aug 2023 – May 2027<br>College Station, TX</div>
+    </article>
 
-          <div class="contact-item">
-            <div class="contact-item-left">
-              <div class="contact-item-icon"><i class="fa-solid fa-phone"></i></div>
-              <div>
-                <div class="contact-item-title">Phone</div>
-                <div class="contact-item-val">858-444-5035</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="contact-item">
-            <div class="contact-item-left">
-              <div class="contact-item-icon"><i class="fa-brands fa-linkedin-in"></i></div>
-              <div>
-                <div class="contact-item-title">LinkedIn</div>
-                <a href="https://linkedin.com/in/benjaminvkumar" target="_blank" rel="noopener noreferrer"
-                  class="contact-item-val">
-                  linkedin.com/in/benjaminvkumar
-                </a>
-              </div>
+    <!-- 13. Contact Left -->
+    <article class="orbital-card arcane-panel card-standard" id="card-contact-info"
+      data-orbit-beat="10" data-mobile-beat="12" data-orbit-offset="-0.70" data-orbit-r="9.0">
+      <div class="project-tag">05 // Get In Touch</div>
+      <h3 class="project-title" style="margin-bottom: 1.15rem;">Inquiries &amp; Collaboration</h3>
+      <div class="contact-info-list">
+        <div class="contact-item">
+          <div class="contact-item-left">
+            <div class="contact-item-icon"><i class="fa-solid fa-envelope"></i></div>
+            <div>
+              <div class="contact-item-title">Email</div>
+              <div class="contact-item-val">benjaminvkumar@gmail.com</div>
             </div>
           </div>
-
-          <div class="contact-item">
-            <div class="contact-item-left">
-              <div class="contact-item-icon"><i class="fa-brands fa-github"></i></div>
-              <div>
-                <div class="contact-item-title">GitHub</div>
-                <a href="https://github.com/BenKTAMU" target="_blank" rel="noopener noreferrer"
-                  class="contact-item-val">
-                  github.com/BenKTAMU
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Contact Form -->
-        <form class="contact-form" onsubmit="handleFormSubmit(event)">
-          <div class="form-group">
-            <label for="name">Your Name</label>
-            <input type="text" id="name" required placeholder="Jane Doe">
-          </div>
-          <div class="form-group">
-            <label for="email">Your Email</label>
-            <input type="email" id="email" required placeholder="jane@example.com">
-          </div>
-          <div class="form-group">
-            <label for="message">Your Message</label>
-            <textarea id="message" rows="4" required
-              placeholder="Hi Benjamin, I'd like to connect regarding..."></textarea>
-          </div>
-          <button type="submit" class="btn-primary" style="align-self: flex-start; cursor: pointer;">
-            Send Message <i class="fa-solid fa-paper-plane"></i>
+          <button type="button" class="btn-copy" onclick="copyEmail('benjaminvkumar@gmail.com', this)">
+            <i class="fa-regular fa-copy"></i> Copy
           </button>
-        </form>
-      </div>
-    </div>
-  </section>
+        </div>
 
-  <!-- Footer -->
-  <footer class="footer">
+        <div class="contact-item">
+          <div class="contact-item-left">
+            <div class="contact-item-icon"><i class="fa-solid fa-phone"></i></div>
+            <div>
+              <div class="contact-item-title">Phone</div>
+              <div class="contact-item-val">858-444-5035</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-item-left">
+            <div class="contact-item-icon"><i class="fa-brands fa-linkedin-in"></i></div>
+            <div>
+              <div class="contact-item-title">LinkedIn</div>
+              <a href="https://linkedin.com/in/benjaminvkumar" target="_blank" rel="noopener noreferrer"
+                class="contact-item-val">
+                linkedin.com/in/benjaminvkumar
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-item-left">
+            <div class="contact-item-icon"><i class="fa-brands fa-github"></i></div>
+            <div>
+              <div class="contact-item-title">GitHub</div>
+              <a href="https://github.com/BenKTAMU" target="_blank" rel="noopener noreferrer"
+                class="contact-item-val">
+                github.com/BenKTAMU
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 14. Contact Right: Message Form -->
+    <article class="orbital-card arcane-panel card-standard" id="card-contact-form"
+      data-orbit-beat="10" data-mobile-beat="13" data-orbit-offset="0.70" data-orbit-r="9.0">
+      <div class="project-tag">Contact Form</div>
+      <h3 class="project-title" style="margin-bottom: 1.1rem;">Send a Message</h3>
+      <form class="contact-form" onsubmit="handleFormSubmit(event)">
+        <div class="form-group">
+          <label for="name">Your Name</label>
+          <input type="text" id="name" required placeholder="Jane Doe">
+        </div>
+        <div class="form-group">
+          <label for="email">Your Email</label>
+          <input type="email" id="email" required placeholder="jane@example.com">
+        </div>
+        <div class="form-group">
+          <label for="message">Your Message</label>
+          <textarea id="message" rows="3" required
+            placeholder="Hi Benjamin, I'd like to connect regarding..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="align-self: flex-start; cursor: pointer;">
+          Send Message <i class="fa-solid fa-paper-plane"></i>
+        </button>
+        <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
+      </form>
+    </article>
+
+  </main>
+
+  <!-- Fixed Bottom Footer (appears at the Contact section) -->
+  <footer class="footer" id="orbital-footer">
     <div class="container footer-inner">
       <div>Benjamin Kumar © 2026 — Software Engineering Portfolio</div>
       <div class="footer-links">
         <a href="https://github.com/BenKTAMU" target="_blank">GitHub</a>
         <a href="https://linkedin.com/in/benjaminvkumar" target="_blank">LinkedIn</a>
         <a href="mailto:benjaminvkumar@gmail.com">Email</a>
+        <a href="#hero" class="footer-ascend">Back to Top ↑</a>
       </div>
     </div>
   </footer>
 
-  <!-- Interactive JavaScript -->
+  <!-- Three.js r134 (classic build for both file:// and HTTP compatibility) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js"></script>
+  <script src="backdrop.js"></script>
+  <script src="tower3d.js"></script>
   <script src="script.js"></script>
 </body>
 

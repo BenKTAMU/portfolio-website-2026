@@ -1,24 +1,184 @@
-function toggleWarmTheme() {
-  const current = document.documentElement.getAttribute('data-theme');
-  if (current === 'dark') {
-    document.documentElement.removeAttribute('data-theme');
-    localStorage.setItem('theme', 'light');
-  } else {
-    document.documentElement.setAttribute('data-theme', 'dark');
-    localStorage.setItem('theme', 'dark');
+// Ensure single unified night theme
+document.documentElement.removeAttribute('data-theme');
+
+/* ==========================================================================
+   3D Rain Effect Toggle & Persistence
+   ========================================================================== */
+let rainActive = false;
+
+function updateRainButton(enabled) {
+  const btn = document.getElementById('rain-toggle-btn');
+  if (!btn) return;
+  btn.classList.toggle('active', Boolean(enabled));
+  btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+}
+
+function toggleRainEffect(forceState) {
+  rainActive = typeof forceState === 'boolean' ? forceState : !rainActive;
+  updateRainButton(rainActive);
+
+  try {
+    localStorage.setItem('rainEffect', rainActive ? 'on' : 'off');
+  } catch (e) { /* ignore storage errors */ }
+
+  if (window.TowerScene && typeof window.TowerScene.setRain === 'function') {
+    window.TowerScene.setRain(rainActive);
   }
 }
 
-// Restore saved theme on load
 (function () {
-  const saved = localStorage.getItem('theme');
-  if (saved === 'dark') {
-    document.documentElement.setAttribute('data-theme', 'dark');
-  }
+  try {
+    if (localStorage.getItem('rainEffect') === 'on') {
+      rainActive = true;
+    }
+  } catch (e) { /* ignore storage errors */ }
+  updateRainButton(rainActive);
 })();
 
-// Skills Filtering & Searching
+/* ==========================================================================
+   Smooth Beat Navigation & Mobile Drawer
+   ========================================================================== */
+const TIER_BEAT_MAP = {
+  hero: 0,
+  experience: 1,
+  projects: 5,
+  skills: 8,
+  education: 9,
+  contact: 10
+};
+
+const MOBILE_BEAT_MAP = {
+  hero: 0,
+  experience: 2,
+  projects: 6,
+  skills: 9,
+  education: 10,
+  contact: 12
+};
+
+function toggleMobileMenu(forceState) {
+  const drawer = document.getElementById('mobile-nav-drawer');
+  const btn = document.getElementById('mobile-menu-btn');
+  if (!drawer || !btn) return;
+
+  const isOpen = drawer.classList.contains('open');
+  const nextState = typeof forceState === 'boolean' ? forceState : !isOpen;
+
+  drawer.classList.toggle('open', nextState);
+  drawer.setAttribute('aria-hidden', nextState ? 'false' : 'true');
+  btn.setAttribute('aria-expanded', nextState ? 'true' : 'false');
+  btn.innerHTML = nextState
+    ? '<i class="fa-solid fa-xmark"></i>'
+    : '<i class="fa-solid fa-bars"></i>';
+}
+
+function stepSpireBeat(delta) {
+  if (window.TowerScene && typeof window.TowerScene.stepBeat === 'function') {
+    window.TowerScene.stepBeat(delta);
+  }
+}
+
+function initOrbitalAnchorLinks() {
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    const hash = link.getAttribute('href').slice(1);
+    if (!Object.prototype.hasOwnProperty.call(TIER_BEAT_MAP, hash)) return;
+
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      toggleMobileMenu(false);
+
+      if (window.TowerScene && typeof window.TowerScene.scrollToSection === 'function') {
+        window.TowerScene.scrollToSection(hash);
+      } else {
+        const isMobile = window.innerWidth < 960;
+        const beat = isMobile ? MOBILE_BEAT_MAP[hash] : TIER_BEAT_MAP[hash];
+        const total = isMobile ? 14.0 : 11.0;
+        const doc = document.documentElement;
+        const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+        const targetP = beat === 0 ? 0 : (beat + 0.22) / total;
+        window.scrollTo({ top: targetP * maxScroll, behavior: 'smooth' });
+      }
+    });
+  });
+
+  document.addEventListener('click', function (e) {
+    const drawer = document.getElementById('mobile-nav-drawer');
+    const navbar = document.getElementById('navbar');
+    if (!drawer || !drawer.classList.contains('open')) return;
+    if (!drawer.contains(e.target) && (!navbar || !navbar.contains(e.target))) {
+      toggleMobileMenu(false);
+    }
+  });
+}
+
+/* ==========================================================================
+   Inspect Spire Mode & Keyboard Beat Navigation
+   ========================================================================== */
+function toggleInspectTower(forceState) {
+  const isCurrentlyInspecting = document.body.classList.contains('inspect-mode');
+  const nextState = typeof forceState === 'boolean' ? forceState : !isCurrentlyInspecting;
+
+  if (nextState) {
+    toggleMobileMenu(false);
+    document.body.classList.add('inspect-mode');
+  } else {
+    document.body.classList.remove('inspect-mode');
+  }
+
+  if (window.TowerScene && typeof window.TowerScene.setInspectMode === 'function') {
+    window.TowerScene.setInspectMode(nextState);
+  }
+}
+
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') {
+    const drawer = document.getElementById('mobile-nav-drawer');
+    if (drawer && drawer.classList.contains('open')) {
+      toggleMobileMenu(false);
+      return;
+    }
+    if (document.body.classList.contains('inspect-mode')) {
+      toggleInspectTower(false);
+      return;
+    }
+  }
+
+  if (
+    document.body.classList.contains('inspect-mode') ||
+    document.body.classList.contains('webgl-fallback') ||
+    e.ctrlKey || e.metaKey || e.altKey
+  ) {
+    return;
+  }
+
+  const activeEl = document.activeElement;
+  const tag = activeEl ? activeEl.tagName : '';
+  if (
+    tag === 'INPUT' ||
+    tag === 'TEXTAREA' ||
+    tag === 'SELECT' ||
+    (activeEl && activeEl.isContentEditable)
+  ) {
+    return;
+  }
+
+  if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+    e.preventDefault();
+    stepSpireBeat(1);
+  } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+    e.preventDefault();
+    stepSpireBeat(-1);
+  }
+});
+
+/* ==========================================================================
+   Unified Skills Grimoire Filtering & Searching
+   ========================================================================== */
 let currentCategory = 'all';
+
+document.addEventListener('DOMContentLoaded', function () {
+  initOrbitalAnchorLinks();
+});
 
 function filterSkills(category, btnElement) {
   currentCategory = category;
@@ -32,43 +192,86 @@ function searchSkills() {
 }
 
 function applySkillsFilter() {
-  const query = document.getElementById('skills-search-input').value.toLowerCase().trim();
-  const cards = document.querySelectorAll('.skill-card');
+  const inputEl = document.getElementById('skills-search-input');
+  const query = inputEl ? inputEl.value.toLowerCase().trim() : '';
+  const emptyEl = document.getElementById('skills-empty');
+  const cards = document.querySelectorAll('#skills-grid .skill-card');
+
+  let visibleCount = 0;
 
   cards.forEach(card => {
     const cat = card.getAttribute('data-cat');
-    const name = card.getAttribute('data-name').toLowerCase();
+    const name = (card.getAttribute('data-name') || '').toLowerCase();
 
     const matchesCat = (currentCategory === 'all' || cat === currentCategory);
     const matchesQuery = (query === '' || name.includes(query));
 
     if (matchesCat && matchesQuery) {
       card.style.display = 'flex';
+      visibleCount++;
     } else {
       card.style.display = 'none';
     }
   });
+
+  if (emptyEl) {
+    emptyEl.style.display = visibleCount === 0 ? 'flex' : 'none';
+  }
 }
 
-// Copy Email Helper
+/* ==========================================================================
+   Contact Helpers
+   ========================================================================== */
 function copyEmail(email, btn) {
-  navigator.clipboard.writeText(email).then(() => {
+  const markCopied = () => {
     const originalText = btn.innerHTML;
     btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
-    btn.style.color = 'var(--accent-moss)';
-    btn.style.borderColor = 'var(--accent-moss)';
+    btn.style.color = 'var(--accent-teal)';
+    btn.style.borderColor = 'var(--accent-teal)';
     setTimeout(() => {
       btn.innerHTML = originalText;
       btn.style.color = '';
       btn.style.borderColor = '';
     }, 2000);
-  });
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(email).then(markCopied).catch(() => {
+      fallbackCopyText(email);
+      markCopied();
+    });
+  } else {
+    fallbackCopyText(email);
+    markCopied();
+  }
 }
 
-// Form Submit Handler
+function fallbackCopyText(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+  } catch (e) { /* ignore fallback errors */ }
+  document.body.removeChild(ta);
+}
+
+let formStatusTimeout = null;
 function handleFormSubmit(e) {
   e.preventDefault();
-  alert('Thank you for reaching out! Your message has been sent successfully.');
+  const statusEl = document.getElementById('form-status');
+  if (statusEl) {
+    statusEl.innerHTML = '<i class="fa-solid fa-check-circle"></i> Thank you for reaching out! Your message has been sent.';
+    statusEl.classList.add('visible');
+    if (formStatusTimeout) clearTimeout(formStatusTimeout);
+    formStatusTimeout = setTimeout(() => {
+      statusEl.classList.remove('visible');
+    }, 5000);
+  }
   e.target.reset();
 }
 
@@ -240,10 +443,9 @@ function landmarkDist(a, b) {
 function moveDemoCursor(normX, normY) {
   const cursor = document.getElementById('demo-cursor');
   const wrap = document.getElementById('demo-canvas-wrap');
-  const rect = wrap.getBoundingClientRect();
-  // normX from MediaPipe is mirrored along with canvas; map directly
-  cursor.style.left = (normX * rect.width) + 'px';
-  cursor.style.top = (normY * rect.height) + 'px';
+  // Use clientWidth/clientHeight so CSS 3D transforms on parent orbital card don't skew cursor coordinates
+  cursor.style.left = (normX * wrap.clientWidth) + 'px';
+  cursor.style.top = (normY * wrap.clientHeight) + 'px';
   cursor.style.display = 'block';
 }
 
@@ -272,9 +474,9 @@ const HAND_CONNECTIONS = [
 ];
 
 function drawHandSkeleton(ctx, landmarks, w, h) {
-  // Draw connections
-  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-  ctx.lineWidth = 1.5;
+  // Draw connections in glowing gold
+  ctx.strokeStyle = 'rgba(212, 168, 83, 0.85)';
+  ctx.lineWidth = 1.6;
   ctx.lineCap = 'round';
 
   HAND_CONNECTIONS.forEach(([i, j]) => {
@@ -286,13 +488,15 @@ function drawHandSkeleton(ctx, landmarks, w, h) {
     ctx.stroke();
   });
 
-  // Draw landmark dots
+  // Draw landmark dots (arcane cyan index tip, gold fingertips)
   landmarks.forEach((lm, idx) => {
     const isTip = [4, 8, 12, 16, 20].includes(idx);
     const isIndex = idx === 8;
     ctx.beginPath();
     ctx.arc(lm.x * w, lm.y * h, isIndex ? 6 : (isTip ? 4 : 3), 0, Math.PI * 2);
-    ctx.fillStyle = isIndex ? 'rgba(184,64,50,0.95)' : (isTip ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.55)');
+    ctx.fillStyle = isIndex
+      ? 'rgba(86, 212, 200, 0.95)'
+      : (isTip ? 'rgba(212, 168, 83, 0.92)' : 'rgba(245, 235, 214, 0.6)');
     ctx.fill();
   });
 }
